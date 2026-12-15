@@ -1,0 +1,174 @@
+enum UserRole {
+  ADMIN
+  SENIOR_ANALYST
+  FRAUD_ANALYST
+}
+
+enum TransactionStatus {
+  RECEIVED
+  UNDER_REVIEW
+  CLEARED
+  FLAGGED
+  BLOCKED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  OPEN
+  IN_REVIEW
+  ESCALATED
+  RESOLVED
+  FALSE_POSITIVE
+}
+
+type AuthUser {
+  id: ID!
+  name: String!
+  email: String!
+  role: UserRole!
+}
+
+type AuthPayload {
+  user: AuthUser!
+}
+
+input CreateUserInput {
+  name: String!
+  email: String!
+  password: String!
+  role: UserRole!
+}
+
+type Query {
+  me: AuthUser
+  health: String!
+  transactions(limit: Int = 20, status: TransactionStatus): [Transaction!]!
+  transaction(id: ID!): Transaction
+  alerts(limit: Int = 20): [FraudAlert!]!
+  investigations(limit: Int = 20): [Investigation!]!
+  investigation(id: ID!): Investigation
+  verifyAuditEvent(auditEventId: ID!): AuditVerification!
+}
+
+type Mutation {
+  login(email: String!, password: String!): AuthPayload!
+  refreshSession: AuthPayload!
+  logout: Boolean!
+  createUser(input: CreateUserInput!): AuthUser!
+  submitTransaction(input: SubmitTransactionInput!): Transaction!
+  openInvestigation(alertId: ID!): Investigation!  
+  addInvestigationNote(
+    investigationId: ID!
+    body: String!
+  ): InvestigationNote!
+  updateInvestigationStatus(
+    id: ID!
+    status: InvestigationStatus!
+  ): Investigation!
+}
+
+input SubmitTransactionInput {
+  externalReference: String!
+  accountReference: String!
+  amountMinor: String!
+  currency: String!
+  countryCode: String
+  merchantCategory: String
+  occurredAt: String!
+}
+
+type Transaction {
+  id: ID!
+  externalReference: String!
+  accountReference: String!
+  amount: String!
+  currency: String!
+  countryCode: String
+  merchantCategory: String
+  occurredAt: String!
+  receivedAt: String!
+  status: TransactionStatus!
+  latestRiskAssessment: RiskAssessment
+  alerts: [FraudAlert!]!
+}
+
+type RiskAssessment {
+  id: ID!
+  rulesScore: Int!
+  modelScore: Float
+  combinedScore: Int!
+  riskLevel: RiskLevel!
+  triggeredRules: String!
+  modelVersion: String
+  explanation: String!
+  assessedAt: String!
+}
+
+type FraudAlert {
+  id: ID!
+  transactionId: ID!
+  status: AlertStatus!
+  severity: RiskLevel!
+  reason: String!
+  createdAt: String!
+  updatedAt: String!
+  transaction: Transaction
+}
+
+enum InvestigationStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+type Investigation {
+  id: ID!
+  alertId: ID!
+  alert: FraudAlert!
+  status: InvestigationStatus!
+  assignedTo: String
+  notes: [InvestigationNote!]!
+  openedAt: String!
+  closedAt: String
+  auditEvents: [AuditEventRecord!]!
+
+}
+
+type InvestigationNote {
+  id: ID!
+  investigationId: ID!
+  authorReference: String!
+  body: String!
+  createdAt: String!
+}
+
+type AuditVerification {
+  valid: Boolean!
+  integrityValid: Boolean!
+  proofValid: Boolean!
+  auditEventId: ID!
+  recordHash: String!
+  recalculatedHash: String
+  merkleRoot: String
+  batchId: ID
+  blockchainBatchId: String
+  transactionHash: String
+  contractAddress: String
+  chainId: String
+  message: String
+}
+
+type AuditEventRecord {
+  id: ID!
+  actorReference: String!
+  action: String!
+  entityType: String!
+  entityId: ID!
+  createdAt: String!
+}

@@ -1,0 +1,34 @@
+{
+  "dataset": "synthetic",
+  "samples": 20000,
+  "training_samples": 16000,
+  "test_samples": 4000,
+  "roc_auc": 0.5948,
+  "classification_report": {
+    "0": {
+      "precision": 0.9435533621221468,
+      "recall": 0.8249730312837109,
+      "f1-score": 0.8802877697841727,
+      "support": 3708.0
+    },
+    "1": {
+      "precision": 0.1437994722955145,
+      "recall": 0.3732876712328767,
+      "f1-score": 0.20761904761904762,
+      "support": 292.0
+    },
+    "accuracy": 0.792,
+    "macro avg": {
+      "precision": 0.5436764172088306,
+      "recall": 0.5991303512582938,
+      "f1-score": 0.5439534087016101,
+      "support": 4000.0
+    },
+    "weighted avg": {
+      "precision": 0.8851713281648026,
+      "recall": 0.792,
+      "f1-score": 0.8311829530661184,
+      "support": 4000.0
+    }
+  }
+}
